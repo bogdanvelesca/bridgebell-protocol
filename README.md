@@ -1,0 +1,21 @@
+# The Bridgebell Open Protocol (v1)
+
+Bridgebell is an open, end-to-end encrypted protocol for connecting coding agents and terminals on a Mac to a phone companion — without trusting any operator server with your code, prompts, or replies.
+
+Any client, agent adapter, relay, or companion app can implement these specifications:
+
+| Specification | Purpose |
+| --- | --- |
+| [SECURITY-AND-PAIRING.md](SECURITY-AND-PAIRING.md) | P-256 QR pairing (`masthead://pair`), routine vs. biometric keys, signed actions (`MASTHEAD-ACT-v1`), sealed records (`MASTHEAD-SEAL-v1`), keyrings, and multi-Mac introductions. |
+| [LIVE-PROTOCOL.md](LIVE-PROTOCOL.md) | SIGMA-style P-256 live handshake (`HELM-LIVE-HELLO-v1` / `HELM-LIVE-ACCEPT-v1`), forward-secret AES-GCM framing, LZFSE screen compression, `LiveEndpoints`, and the `wss://` E2E relay wire protocol. |
+| [../helm-format/SPEC.md](../helm-format/SPEC.md) | The `.helm/` project folder (`status.json`, `board.json`, and `config.json`) for agent status, milestones, custom question types, and phone cards. |
+| [../helm-format/status.schema.json](../helm-format/status.schema.json) | JSON Schema for `.helm/status.json`. |
+| [../helm-format/board.schema.json](../helm-format/board.schema.json) | JSON Schema for `.helm/board.json`. |
+| [../helm-format/config.schema.json](../helm-format/config.schema.json) | JSON Schema for `.helm/config.json`. |
+
+## Design invariants
+
+1. **Zero operator servers**: All state flows either directly between paired devices (LAN / Tailscale), through the user's own private iCloud container (AES-GCM sealed on device), or through a self-hosted zero-knowledge WebSocket relay.
+2. **Canonical length-prefixed signing**: Every cryptographic signature signs `canonical(tag, [field_0, ...])` (`UInt32BE(len(tag)) || tag || UInt32BE(count) || (UInt32BE(len(field_i)) || field_i)*`) so fields can never collide or be re-parsed ambiguously.
+3. **Least privilege by default**: Every phone-to-Mac power is off by default on the Mac, dangerous actions require a hardware biometric key (`.biometryCurrentSet`), and ordinary question replies never grant tool execution permission.
+4. **No remote execution from project files**: Reading `.helm/` files displays status and UI layout only; Bridgebell never executes commands or fetches URLs specified inside a repository's `.helm/` folder.

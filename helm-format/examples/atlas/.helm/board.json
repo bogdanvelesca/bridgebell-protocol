@@ -1,0 +1,130 @@
+{
+  "helm": 1,
+  "id": "atlas",
+  "title": "Atlas",
+  "updated": "2026-11-14T08:40:00Z",
+  "summary": "A field guide to tide pools for iPhone.",
+  "phase": {
+    "current": "build",
+    "ladder": [
+      "concept",
+      "prototype",
+      "build",
+      "beta",
+      "live"
+    ],
+    "checks": [
+      {
+        "phase": "prototype",
+        "title": "The owner signs off the first screen",
+        "state": "waiting-owner",
+        "by": "owner"
+      },
+      {
+        "phase": "build",
+        "title": "Every screen works offline",
+        "state": "doing",
+        "by": "agent"
+      }
+    ]
+  },
+  "health": {
+    "state": "amber",
+    "reason": "Map scrolling still stutters on older phones.",
+    "written": "2026-11-12T18:00:00Z"
+  },
+  "plan": [
+    {
+      "id": "M1",
+      "title": "First screen",
+      "kind": "milestone",
+      "status": "done",
+      "children": [
+        {
+          "id": "AT-12",
+          "title": "Place card",
+          "kind": "task",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "title": "Works offline",
+      "kind": "milestone",
+      "status": "doing",
+      "children": [
+        {
+          "id": "AT-27",
+          "title": "Store tiles for saved places",
+          "kind": "task",
+          "status": "done"
+        },
+        {
+          "id": "AT-31",
+          "title": "Offline maps for saved places",
+          "kind": "task",
+          "status": "doing",
+          "agent": "atlas-AT-31"
+        },
+        {
+          "id": "AT-29",
+          "title": "Tile cache in the app group",
+          "kind": "task",
+          "status": "dropped",
+          "note": "Replaced by AT-31."
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "id": "maps",
+      "title": "Maps",
+      "items": [
+        {
+          "title": "Find a saved place offline",
+          "priority": "must",
+          "status": "doing"
+        },
+        {
+          "title": "Tide times on the map",
+          "priority": "could",
+          "status": "todo"
+        }
+      ]
+    }
+  ],
+  "now_next_later": {
+    "now": [
+      "Offline maps"
+    ],
+    "next": [
+      "Search by species"
+    ],
+    "later": [
+      "Shared trips"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "D-AT-04",
+      "question": "Which look for the place card?",
+      "options": [
+        "Paper",
+        "Glass",
+        "Ink"
+      ],
+      "by": "owner",
+      "status": "waiting"
+    }
+  ],
+  "risks": [
+    {
+      "title": "Map scrolling on older phones",
+      "state": "amber",
+      "mitigation": "Profile on the oldest test phone weekly."
+    }
+  ],
+  "notes": []
+}

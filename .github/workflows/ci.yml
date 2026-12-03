@@ -1,0 +1,20 @@
+name: Bridgebell Protocol & Adapters CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate JSON schemas
+        run: |
+          python3 -c '
+          import glob, json
+          for p in sorted(glob.glob("helm-format/*.schema.json")):
+              json.load(open(p))
+              print("OK", p)
+          '
+      - name: Verify Python adapters syntax
+        run: python3 -m py_compile adapters/*.py

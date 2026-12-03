@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Helm board, version 1",
+  "type": "object",
+  "required": [
+    "helm",
+    "id",
+    "title",
+    "updated"
+  ],
+  "properties": {
+    "helm": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "$ref": "#/$defs/title"
+    },
+    "updated": {
+      "$ref": "#/$defs/time"
+    },
+    "summary": {
+      "$ref": "#/$defs/text"
+    },
+    "phase": {
+      "type": "object",
+      "required": [
+        "current",
+        "ladder"
+      ],
+      "properties": {
+        "current": {
+          "type": "string"
+        },
+        "ladder": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "state"
+            ],
+            "properties": {
+              "phase": {
+                "type": "string"
+              },
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "state": {
+                "$ref": "#/$defs/status"
+              },
+              "by": {
+                "enum": [
+                  "owner",
+                  "lead",
+                  "agent"
+                ]
+              },
+              "note": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/rag"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "written": {
+          "$ref": "#/$defs/time"
+        }
+      }
+    },
+    "plan": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "$ref": "#/$defs/title"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "title",
+                "status"
+              ],
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/title"
+                },
+                "priority": {
+                  "enum": [
+                    "must",
+                    "should",
+                    "could",
+                    "wont"
+                  ]
+                },
+                "status": {
+                  "$ref": "#/$defs/status"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "now_next_later": {
+      "type": "object",
+      "properties": {
+        "now": {
+          "$ref": "#/$defs/lines"
+        },
+        "next": {
+          "$ref": "#/$defs/lines"
+        },
+        "later": {
+          "$ref": "#/$defs/lines"
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "question"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "question": {
+            "$ref": "#/$defs/text"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "by": {
+            "enum": [
+              "owner",
+              "lead"
+            ]
+          },
+          "status": {
+            "enum": [
+              "waiting",
+              "to-ask"
+            ]
+          }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "state"
+        ],
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/title"
+          },
+          "state": {
+            "$ref": "#/$defs/rag"
+          },
+          "mitigation": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "notes": {
+      "$ref": "#/$defs/lines"
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]{1,64}$"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "todo",
+        "doing",
+        "waiting-owner",
+        "blocked",
+        "parked",
+        "done",
+        "dropped"
+      ]
+    },
+    "rag": {
+      "enum": [
+        "green",
+        "amber",
+        "red"
+      ]
+    },
+    "item": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "started": {
+          "$ref": "#/$defs/time"
+        },
+        "ended": {
+          "$ref": "#/$defs/time"
+        },
+        "project": {
+          "$ref": "#/$defs/id"
+        },
+        "note": {
+          "$ref": "#/$defs/text"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          }
+        },
+        "agent": {
+          "$ref": "#/$defs/id"
+        },
+        "counts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "count"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/title"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "helm": 1,
+  "updated": "2026-11-14T09:30:05Z",
+  "refresh": 5,
+  "agents": [
+    { "id": "lead", "name": "Lead", "role": "lead", "state": "idle", "since": "2026-11-14T09:28:51Z" },
+    { "id": "atlas-AT-31", "name": "AT-31", "project": "atlas", "state": "working",
+      "since": "2026-11-14T09:12:40Z", "task": "Offline maps for saved places" },
+    { "id": "atlas-AT-33", "name": "AT-33", "project": "atlas", "state": "input-required",
+      "since": "2026-11-14T09:27:02Z", "task": "Search by species" }
+  ],
+  "needs": [
+    { "id": "test-phone-locked", "level": "action", "title": "The test iPhone is locked",
+      "action": "Unlock the test iPhone so the run can go on.", "since": "2026-11-14T09:20:00Z" }
+  ],
+  "checks": [
+    { "id": "build-queue", "group": "Builds", "title": "Build queue", "state": "warn",
+      "detail": "2 waiting, the oldest for 34 minutes", "since": "2026-11-14T08:56:00Z" },
+    { "id": "disk", "group": "Machine", "title": "Disk", "state": "ok", "detail": "61 GB free" }
+  ],
+  "projects": [
+    { "id": "atlas", "title": "Atlas", "path": "../atlas" }
+  ]
+}
