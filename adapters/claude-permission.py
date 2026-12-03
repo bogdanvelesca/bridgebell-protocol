@@ -7,6 +7,7 @@ The token is read locally and is never logged. Each POST is sent once.
 import argparse
 import hashlib
 import json
+import os
 import signal
 import sys
 import time
@@ -64,15 +65,17 @@ def run(timeout):
         description = tool_input.get("description", event.get("description"))
         if contains_sensitive_input(description):
             raise RuntimeError("Sensitive request descriptions remain in Claude's native permission flow.")
+        is_agy = bool(os.environ.get("ANTIGRAVITY_CONVERSATION_ID")) or os.environ.get("STUDIO_ENGINE", "").lower() == "agy"
+        app_label = "Antigravity" if is_agy else "Claude"
         # What it is for, then what exactly runs, in the card itself: "run Bash" alone said nothing (owner, 7 November).
         prompt = ""
         if isinstance(description, str) and description.strip():
             prompt = " ".join(description.split())[:280].rstrip(".") + ".\n\n"
-        prompt += "Claude wants to run " + tool_name
+        prompt += app_label + " wants to run " + tool_name
         target = request_target(tool_name, tool_input)
         prompt += (":\n" + target) if target else "."
         choices = [{"id": "allow_once", "title": "Allow once"}, {"id": "deny", "title": "Deny"}]
-        evidence = [{"id": "tool-input", "title": "Exact tool input supplied by Claude", "kind": "text", "text": input_text}]
+        evidence = [{"id": "tool-input", "title": "Exact tool input supplied by " + app_label, "kind": "text", "text": input_text}]
         session_suggestions = {}
         # Session grants are offered only when Claude itself supplies an explicit
         # session-scoped allow-rule suggestion. Never convert persisted grants or
@@ -98,7 +101,7 @@ def run(timeout):
                   "session_rules": list(session_suggestions.values())}
         digest = hashlib.sha256(json.dumps(origin, ensure_ascii=False, sort_keys=True,
                                           separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
-        context = {"workingOn": str(event.get("cwd", "")), "blockedReason": "Claude is waiting for a permission decision.",
+        context = {"workingOn": str(event.get("cwd", "")), "blockedReason": app_label + " is waiting for a permission decision.",
                    "whyNeeded": "Your answer authorizes or rejects this exact tool invocation.",
                    "details": "Session: " + session_id + "\nRequest SHA-256: " + digest,
                    "evidence": evidence}
@@ -107,7 +110,7 @@ def run(timeout):
         context_bytes += sum(len(item["text"].encode("utf-8")) for item in evidence)
         if context_bytes > 16384:
             raise RuntimeError("Full permission context is too large; use the native permission dialog.")
-        request = {"app": "Claude", "sessionID": session_id, "title": "Permission requested: " + tool_name,
+        request = {"app": app_label, "sessionID": session_id, "title": "Permission requested: " + tool_name,
                    "prompt": prompt, "choices": choices, "allowsText": False, "kind": "permission",
                    "expiresInSeconds": min(timeout + 30, 86400),
                    "context": context}
@@ -141,7 +144,7 @@ def run(timeout):
                 if choice_id == "allow_once":
                     decision = {"behavior": "allow"}
                 elif choice_id == "deny":
-                    decision = {"behavior": "deny", "message": "The user denied this request in VoiceNotify."}
+                    decision = {"behavior": "deny", "message": "The user denied this request in BridgeBell."}
                 elif choice_id in session_suggestions:
                     decision = {"behavior": "allow", "updatedPermissions": [session_suggestions[choice_id]]}
                 else:
