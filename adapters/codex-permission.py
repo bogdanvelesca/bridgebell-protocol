@@ -100,7 +100,7 @@ def run(timeout):
                 if choice_id == "allow_once":
                     decision = {"behavior": "allow"}
                 elif choice_id == "reject":
-                    decision = {"behavior": "deny", "message": "The user rejected this exact request in VoiceNotify."}
+                    decision = {"behavior": "deny", "message": "The user rejected this exact request in BridgeBell."}
                 else:
                     raise RuntimeError("Unknown choice; no approval decision was emitted.")
                 # Codex PermissionRequest reserves updatedInput/updatedPermissions/
