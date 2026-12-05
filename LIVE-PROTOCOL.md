@@ -1,4 +1,4 @@
-# Bridgebell Live Protocol & E2E Relay Specification (v1)
+# BridgeBell Live Protocol & E2E Relay Specification (v1)
 
 This specification defines the end-to-end encrypted streaming channel between a paired phone (`P`) and Mac (`M`). The same protocol runs unmodified over:
 

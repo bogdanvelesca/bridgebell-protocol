@@ -1,10 +1,10 @@
-# Connect a local app to VoiceNotify
+# Connect a local app to BridgeBell
 
-The dependency-free Python 3 SDK lets an app ask a question and wait for the
-answer. VoiceNotify must be running on the same Mac. No MCP configuration is
-required for SDK use. Start with [SETUP.md](../SETUP.md) for installation,
-[INTEGRATIONS.md](../docs/INTEGRATIONS.md) for the complete API and client setup,
-and the [iPhone guide](../iOS/README.md) for remote replies.
+The dependency-free Python 3 SDK lets a local app or coding agent ask a question
+and wait for the human answer on Mac or iPhone. BridgeBell must be running on
+the same Mac. No MCP configuration is required for SDK use. See the
+[protocol docs](../README.md) and [bridgebell.app](https://bridgebell.app) for
+installation and setup.
 
 ## Ask and wait
 
@@ -16,14 +16,14 @@ is available; do not reuse an unrelated session's ID.
 ```sh
 PYTHONPATH="$PWD/adapters" python3 - <<'PY'
 import uuid
-from voicenotify_client import VoiceNotifyClient
+from bridgebell_client import BridgeBellClient
 
 session_id = str(uuid.uuid4())
 choices = [
     {"id": "light", "title": "Light theme"},
     {"id": "dark", "title": "Dark theme"},
 ]
-result = VoiceNotifyClient().ask(
+result = BridgeBellClient().ask(
     app="BuildBuddy",
     sessionID=session_id,
     sessionName="Website preview",
@@ -89,22 +89,21 @@ combined. A missing `localPath` does not authorize inventing a file location.
 ## Accept a request on stdin
 
 For a script-based adapter, save this example as a Python file beside
-`voicenotify_client.py`. Its caller supplies a JSON request using the
-[question schema](../docs/INTEGRATIONS.md#http-and-local-credentials), including a
-real stable `sessionID`. Stdout contains only the answer receipt; diagnostics
-belong on stderr.
+`bridgebell_client.py`. Its caller supplies a JSON request including a real
+stable `sessionID`. Stdout contains only the answer receipt; diagnostics belong
+on stderr.
 
 ```python
 import json
 import sys
-from voicenotify_client import VoiceNotifyClient, VoiceNotifyError
+from bridgebell_client import BridgeBellClient, BridgeBellError
 
 try:
     request = json.load(sys.stdin)
     request["kind"] = "question"
     request["expiresInSeconds"] = 600
-    receipt = VoiceNotifyClient().ask(request, timeout=600)
-except (ValueError, TypeError, VoiceNotifyError) as error:
+    receipt = BridgeBellClient().ask(request, timeout=600)
+except (ValueError, TypeError, BridgeBellError) as error:
     print(str(error), file=sys.stderr)
     sys.exit(1)
 else:
@@ -122,7 +121,7 @@ what is blocked. Evidence can include text, HTTPS links, or actual image bytes.
 Users can expand Details on either device before deciding.
 
 ```python
-from voicenotify_client import image_evidence
+from bridgebell_client import image_evidence
 
 # image_bytes must be actual PNG or JPEG bytes supplied by your app.
 evidence = image_evidence(
@@ -135,13 +134,12 @@ context = {"workingOn": "Reviewing the preview", "evidence": [evidence]}
 
 `image_evidence` encodes caller-provided bytes. It does not capture the screen,
 read a file, or generate evidence. Keep secrets out of outgoing questions and
-context. See [limits](../docs/INTEGRATIONS.md#optional-details) before attaching
-large material.
+context.
 
-For agents using MCP or the CLI, the [explicit image-path option](../docs/INTEGRATIONS.md#optional-details)
-can prepare an existing PNG/JPEG for the phone without manually encoding base64.
-The direct Python SDK keeps its byte-based `image_evidence` interface; it does
-not read file paths or capture screenshots automatically.
+For agents using MCP or the CLI, the explicit `imagePath` option can prepare an
+existing PNG/JPEG for the phone without manually encoding base64. The direct
+Python SDK keeps its byte-based `image_evidence` interface; it does not read
+file paths or capture screenshots automatically.
 
 ## Native client adapters
 
@@ -150,13 +148,11 @@ not read file paths or capture screenshots automatically.
 | `claude-question.py` | Claude Code `PreToolUse`, matching `AskUserQuestion` | Asks one to four native questions (single or multiple selection) on the phone one after another and returns one answer per question, including attachment references |
 | `claude-permission.py` | Claude Code `PermissionRequest` | Applies a matching human choice to the original request; session rules require a native session-scoped suggestion. Withdraws the phone copy once the same prompt is answered in Claude itself |
 | `codex-permission.py` | Codex `PermissionRequest` | Returns Allow once or Reject for the exact session and turn; no session grants |
+| `claude-usage-statusline.py` | Claude Code status line | Forwards `/usage` quota metrics to BridgeBell on Mac |
 
 Hooks are optional. They do not install themselves, change global trust, or
-capture every popup. Use the portable
-[hook setup instructions](../docs/INTEGRATIONS.md#optional-claude-code-native-hooks)
-and review the chosen scripts and client's native settings before enabling them.
-Keep `voicenotify_client.py`, `sensitive_input.py` and `claude_session_state.py`
-beside each hook script.
+capture every popup. Keep `bridgebell_client.py`, `sensitive_input.py` and
+`claude_session_state.py` beside each hook script.
 Detected sensitive input, unsupported events, stale answers, and failures leave
 the native flow available without emitting an approval.
 
@@ -174,7 +170,3 @@ session id). When that entry leaves `waiting` / `permission prompt`, or the
 turn ends, the prompt was settled in Claude itself: the phone question is
 withdrawn and no decision is emitted. Any unreadable or mismatched entry keeps
 the phone question open.
-
-The `copilot-studio/` directory contains a source adapter for an application
-built with that relay. Generic apps can use the SDK, CLI, or HTTP API without
-assuming a particular assistant brand or session implementation.

@@ -1,13 +1,12 @@
 #!/usr/bin/python3 -I
-"""Claude Code status line that hands the /usage limits to Helm.
+"""Claude Code status line that forwards /usage quota limits to BridgeBell.
 
 Claude Code runs this after each turn with the session's JSON on stdin. Its `rate_limits` holds what /usage
 shows: the 5-hour session and the weekly limit, each a used percentage and a reset time (Unix seconds). This
-writes them to ~/Library/Application Support/VoiceNotify/ClaudeUsage/usage.json, where Helm's ClaudeUsageMonitor
-picks them up for the Mac and the phone, and prints one short line under the prompt.
+writes them to BridgeBell's local ClaudeUsage folder for the Mac app and paired iPhone, and prints one short
+line under the prompt.
 
-Installed as `statusLine` in ~/.claude/settings.json (owner, 2026-11-07: "how the /usage command is in claude
-i want those stats in helm"). Standard library only; never fails the status line.
+Installed as `statusLine` in ~/.claude/settings.json. Standard library only; never fails the status line.
 """
 import json
 import os

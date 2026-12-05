@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in Codex PermissionRequest command hook using VoiceNotify's local SDK.
+"""Opt-in Codex PermissionRequest command hook using BridgeBell's local SDK.
 
 Only an exact user answer produces allow/deny. Failure leaves native approval
 available. This script never installs hooks, changes rules, or grants a session.
@@ -11,7 +11,7 @@ import signal
 import sys
 import time
 import uuid
-from voicenotify_client import VoiceNotifyClient
+from bridgebell_client import BridgeBellClient
 from sensitive_input import contains_sensitive_input
 
 
@@ -77,7 +77,7 @@ def run(timeout):
                    "expiresInSeconds": min(timeout + 30, 86400), "context": context}
         if contains_sensitive_input(request):
             raise RuntimeError("Sensitive permission context remains in Codex's native approval flow.")
-        client = VoiceNotifyClient()
+        client = BridgeBellClient()
         created = client.request_question(request)
         question_id = str(uuid.UUID(created["id"]))
         deadline = time.monotonic() + timeout
@@ -113,7 +113,7 @@ def run(timeout):
             time.sleep(0.4)
         raise RuntimeError("The permission question timed out without an answer.")
     except (Exception, KeyboardInterrupt):
-        print("VoiceNotify: Permission handoff unavailable. Codex's native approval flow remains available.", file=sys.stderr)
+        print("BridgeBell: Permission handoff unavailable. Codex's native approval flow remains available.", file=sys.stderr)
         return 0  # Empty stdout carries no hook decision and never implies permission.
     finally:
         if question_id is not None and not answered:

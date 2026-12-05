@@ -1,4 +1,4 @@
-# Bridgebell Pairing, Action Signing & Record Sealing Specification (v1)
+# BridgeBell Pairing, Action Signing & Record Sealing Specification (v1)
 
 ## 1. Device Keys
 

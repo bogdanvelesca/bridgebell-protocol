@@ -1,6 +1,6 @@
 # The `.helm` folder, version 1
 
-A project tells Helm what is happening in it by keeping a folder named `.helm` at its root. Helm reads the folder and
+A project tells BridgeBell what is happening in it by keeping a folder named `.helm` at its root. BridgeBell reads the folder and
 never writes to it. Anything can write it: an agent, a script, a CI job, a person.
 
 ```
@@ -14,40 +14,40 @@ project keeps its own `board.json`; the workspace may keep one too, for work tha
 
 ## Principles
 
-- **The writer decides what matters.** Helm does not interpret a project's internal process. A writer that wants the
+- **The writer decides what matters.** BridgeBell does not interpret a project's internal process. A writer that wants the
   owner to act says so in `needs`, in plain words; everything else is shown, never alerted on.
-- **Facts, not guesses.** States are what is true now. Shares and percentages are computed by Helm from counts, never
+- **Facts, not guesses.** States are what is true now. Shares and percentages are computed by BridgeBell from counts, never
   stored.
-- **Helm runs nothing.** Helm never executes a command, follows a URL or reads a file outside the project because of
-  something in `.helm`. A cloned repository cannot make Helm do anything but display it.
+- **BridgeBell runs nothing.** BridgeBell never executes a command, follows a URL or reads a file outside the project because of
+  something in `.helm`. A cloned repository cannot make BridgeBell do anything but display it.
 - **Small and plain.** Two files, JSON, UTF-8. A writer in any language needs a JSON encoder and an atomic rename.
 
 ## Writing
 
 - Write each file whole and atomically: write a temporary file in the same `.helm` folder, then rename it over the
-  old one. Helm may read at any moment.
+  old one. BridgeBell may read at any moment.
 - Times are RFC 3339 in UTC with a `Z` suffix: `2026-11-14T09:30:05Z`. Fractional seconds are allowed.
-- Identifiers match `[A-Za-z0-9._-]{1,64}` and stay stable for the life of the thing they name. Helm uses them to tell
+- Identifiers match `[A-Za-z0-9._-]{1,64}` and stay stable for the life of the thing they name. BridgeBell uses them to tell
   "the same need, still open" from "a new need". An id is unique among its siblings; the same plan item may appear
   under two parents.
-- Text is plain: no Markdown, no ANSI codes. Titles fit in 120 characters, other text in 300; Helm truncates beyond.
+- Text is plain: no Markdown, no ANSI codes. Titles fit in 120 characters, other text in 300; BridgeBell truncates beyond.
 - Both files carry `"helm": 1`. A file with a higher major version is shown as unsupported, not guessed at.
-- Do not put secrets in `.helm`. Helm sends its contents to the owner's other devices.
+- Do not put secrets in `.helm`. BridgeBell sends its contents to the owner's other devices.
 
 ## Reading
 
-Helm reads leniently so that one bad entry never hides the rest:
+BridgeBell reads leniently so that one bad entry never hides the rest:
 
 - Unknown keys are ignored. Writers may add their own under a key that starts with `x-`.
 - An unknown value in a closed set (a state, a level) reads as `unknown`.
-- An entry in a list that fails to read is dropped alone; the rest of the list stays. Helm reports the dropped entry
+- An entry in a list that fails to read is dropped alone; the rest of the list stays. BridgeBell reports the dropped entry
   to the writer (see [Notes](#notes)).
-- A file larger than its limit (status 512 KB, board 1 MB) is refused whole, and Helm says so.
+- A file larger than its limit (status 512 KB, board 1 MB) is refused whole, and BridgeBell says so.
 
 ## status.json
 
 One writer owns a `status.json`, and it describes the computer it runs on. A workspace spread over two computers keeps
-a writer on each; Helm shows each computer on its own.
+a writer on each; BridgeBell shows each computer on its own.
 
 ```json
 {
@@ -72,9 +72,9 @@ a writer on each; Helm shows each computer on its own.
 
 ### Freshness
 
-Helm treats the file as stale when `updated` is older than three times `refresh`, and never sooner than 60 seconds.
-While stale, Helm shows when the writer was last heard from and does not trust the agents' states. Rewrite the file
-every `refresh` seconds even when nothing changed; that is how Helm knows the writer is alive.
+BridgeBell treats the file as stale when `updated` is older than three times `refresh`, and never sooner than 60 seconds.
+While stale, BridgeBell shows when the writer was last heard from and does not trust the agents' states. Rewrite the file
+every `refresh` seconds even when nothing changed; that is how BridgeBell knows the writer is alive.
 
 ### agents
 
@@ -131,12 +131,12 @@ in the writer's order and never alert. A check that needs the owner belongs in `
 { "id": "atlas", "title": "Atlas", "path": "../atlas" }
 ```
 
-`path` is relative to the folder that holds `.helm`, names a folder whose `.helm/board.json` Helm should read, and is
-resolved once: Helm refuses a path that is absolute, or that escapes the user's chosen folders after following links.
+`path` is relative to the folder that holds `.helm`, names a folder whose `.helm/board.json` BridgeBell should read, and is
+resolved once: BridgeBell refuses a path that is absolute, or that escapes the user's chosen folders after following links.
 
-## What Helm concludes
+## What BridgeBell concludes
 
-Helm adds exactly these conclusions of its own. Nothing else in the files raises an alert.
+BridgeBell adds exactly these conclusions of its own. Nothing else in the files raises an alert.
 
 | Condition | Owner sees | Alert |
 | --- | --- | --- |
@@ -187,7 +187,7 @@ is `owner`, `lead` or `agent`; `note` is optional.
 
 `{ "state": "amber", "reason": "Map scrolling still stutters on older phones.", "written": "2026-11-12T18:00:00Z" }`,
 where `state` is `green`, `amber` or `red`. Health is the lead's judgement, written, never computed. `written` says
-when it was last judged; Helm shows its age, so a judgement nobody revisited reads as old rather than current.
+when it was last judged; BridgeBell shows its age, so a judgement nobody revisited reads as old rather than current.
 
 ### plan
 
@@ -206,7 +206,7 @@ A tree of the work: milestones, tasks and their parts, in order.
 | `started`, `ended` | time | When work began and finished. |
 | `project` | id | For a workspace board whose items concern other projects. |
 | `agent` | id | The agent in `status.json` working on it now. |
-| `counts` | list | A breakdown Helm draws as a bar: `[{ "label": "used", "count": 41 }, …]`, in the writer's order. |
+| `counts` | list | A breakdown BridgeBell draws as a bar: `[{ "label": "used", "count": 41 }, …]`, in the writer's order. |
 | `note` | text | |
 | `children` | list | The same shape, any depth. |
 
@@ -258,10 +258,10 @@ once it is answered.
 ### Notes
 
 `notes` is a list of plain lines for the lead agent about the board itself: a check that failed, an entry that does
-not add up. Helm shows them under "Notes for *lead*", never to the owner as a problem. Helm adds its own notes here
+not add up. BridgeBell shows them under "Notes for *lead*", never to the owner as a problem. BridgeBell adds its own notes here
 for entries it could not read.
 
 ## Changes to this format
 
-A new optional key or value keeps version 1. Removing or changing the meaning of anything makes version 2; Helm will
+A new optional key or value keeps version 1. Removing or changing the meaning of anything makes version 2; BridgeBell will
 read version 1 for at least a year after version 2 ships.

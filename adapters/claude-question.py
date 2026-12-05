@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Answer a native Claude Code AskUserQuestion through VoiceNotify.
+"""Answer a native Claude Code AskUserQuestion through BridgeBell.
 
 Install only as a PreToolUse hook matching AskUserQuestion. One to four ordinary
 questions (single or multiple selection) retain their exact native session and
@@ -18,7 +18,7 @@ import sys
 import time
 import uuid
 
-from voicenotify_client import VoiceNotifyClient, reply_attachment_references
+from bridgebell_client import BridgeBellClient, reply_attachment_references
 from sensitive_input import contains_sensitive_input
 
 
@@ -97,7 +97,7 @@ def run(timeout):
                                   separators=(",", ":"), allow_nan=False).encode("utf-8")
         digest = hashlib.sha256(origin_bytes).hexdigest()
         input_text = json.dumps(tool_input, ensure_ascii=False, indent=2, sort_keys=True, allow_nan=False)
-        client = VoiceNotifyClient()
+        client = BridgeBellClient()
         deadline = time.monotonic() + timeout
         answers = {}
         all_attachments = []
@@ -187,10 +187,10 @@ def run(timeout):
         return 0
     except NativeFallback as error:
         # These diagnostics contain only fixed adapter messages, never source text.
-        print("VoiceNotify: " + str(error) + " Claude's native question UI remains available.", file=sys.stderr)
+        print("BridgeBell: " + str(error) + " Claude's native question UI remains available.", file=sys.stderr)
         return 0
     except (Exception, KeyboardInterrupt):
-        print("VoiceNotify: Question handoff unavailable. Claude's native question UI remains available.", file=sys.stderr)
+        print("BridgeBell: Question handoff unavailable. Claude's native question UI remains available.", file=sys.stderr)
         return 0
     finally:
         if question_id is not None and not answered:

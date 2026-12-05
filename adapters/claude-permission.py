@@ -12,13 +12,53 @@ import signal
 import sys
 import time
 import uuid
-from voicenotify_client import VoiceNotifyClient
+from bridgebell_client import BridgeBellClient
 from sensitive_input import contains_sensitive_input
 from claude_session_state import NativePromptWatch
 
 
 class HookCancelled(Exception):
     pass
+
+
+def last_assistant_intent(transcript_path):
+    """Fallback reason when Claude omits tool_input.description: latest short assistant text line."""
+    if not isinstance(transcript_path, str) or not transcript_path or not os.path.isfile(transcript_path):
+        return ""
+    try:
+        size = os.path.getsize(transcript_path)
+        with open(transcript_path, "rb") as fh:
+            if size > 24576:
+                fh.seek(size - 24576)
+            tail = fh.read().decode("utf-8", errors="replace")
+        for raw in reversed(tail.splitlines()[-40:]):
+            raw = raw.strip()
+            if not raw.startswith("{"):
+                continue
+            try:
+                obj = json.loads(raw)
+            except Exception:
+                continue
+            msg = obj.get("message") if isinstance(obj, dict) else None
+            if not isinstance(msg, dict) or msg.get("role") != "assistant":
+                continue
+            content = msg.get("content")
+            texts = []
+            if isinstance(content, str) and content.strip():
+                texts.append(content.strip())
+            elif isinstance(content, list):
+                for part in content:
+                    if isinstance(part, dict) and part.get("type") == "text":
+                        t = str(part.get("text") or "").strip()
+                        if t:
+                            texts.append(t)
+            if texts:
+                joined = " ".join(" ".join(texts).split())
+                if joined:
+                    return joined[:240] + ("…" if len(joined) > 240 else "")
+    except Exception:
+        pass
+    return ""
 
 
 def request_target(tool_name, tool_input):
@@ -65,6 +105,10 @@ def run(timeout):
         description = tool_input.get("description", event.get("description"))
         if contains_sensitive_input(description):
             raise RuntimeError("Sensitive request descriptions remain in Claude's native permission flow.")
+        if not (isinstance(description, str) and description.strip()):
+            fallback_intent = last_assistant_intent(event.get("transcript_path"))
+            if fallback_intent and not contains_sensitive_input(fallback_intent):
+                description = fallback_intent
         is_agy = bool(os.environ.get("ANTIGRAVITY_CONVERSATION_ID")) or os.environ.get("STUDIO_ENGINE", "").lower() == "agy"
         app_label = "Antigravity" if is_agy else "Claude"
         # What it is for, then what exactly runs, in the card itself: "run Bash" alone said nothing (owner, 7 November).
@@ -117,7 +161,7 @@ def run(timeout):
         if contains_sensitive_input(request):
             raise RuntimeError("Sensitive permission context remains in Claude's native permission flow.")
         watch = NativePromptWatch(session_id)
-        client = VoiceNotifyClient()
+        client = BridgeBellClient()
         created = client.request_question(request)
         question_id = str(uuid.UUID(created["id"]))
         deadline = time.monotonic() + timeout
@@ -157,7 +201,7 @@ def run(timeout):
             time.sleep(0.4)
         raise RuntimeError("Permission question timed out without an answer.")
     except (Exception, KeyboardInterrupt):
-        print("VoiceNotify: Permission handoff unavailable. Claude's native permission flow remains available.", file=sys.stderr)
+        print("BridgeBell: Permission handoff unavailable. Claude's native permission flow remains available.", file=sys.stderr)
         # Empty stdout means no hook decision; it never becomes an implicit allow.
         return 0
     finally:
