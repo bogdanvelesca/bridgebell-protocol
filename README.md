@@ -14,6 +14,28 @@ Any client, agent adapter, relay, or companion app can implement these specifica
 | [helm-format/config.schema.json](helm-format/config.schema.json) | JSON Schema for `.helm/config.json`. |
 | [adapters/README.md](adapters/README.md) | Dependency-free Python 3 SDK (`bridgebell_client.py`) and optional Claude Code / Codex hook adapters. |
 
+## Quickstart: Ask your iPhone from any Python script or custom agent (10 lines)
+
+With the free BridgeBell Mac companion running, any local script, CI job, or custom agent can send a structured question or Face ID approval request using the dependency-free `adapters/bridgebell_client.py` SDK:
+
+```python
+from adapters.bridgebell_client import BridgeBellClient
+
+client = BridgeBellClient()
+result = client.ask(
+    app="MyAgent",
+    sessionID="build-42",
+    title="Deploy v1.1.0 to production?",
+    prompt="All tests passed on main. Ready to ship?",
+    choices=[{"id": "ship", "title": "Ship it"}, {"id": "hold", "title": "Hold"}],
+    timeout=300,
+)
+answer = result["answer"]
+print("Owner chose:", answer.get("choiceID"), answer.get("text"))
+```
+
+Want to build a headless Linux / VPS daemon that speaks directly to BridgeBell on iPhone? Implement the P-256 QR pairing + SIGMA live handshake in [SECURITY-AND-PAIRING.md](SECURITY-AND-PAIRING.md) and [LIVE-PROTOCOL.md](LIVE-PROTOCOL.md) over your own Tailscale tailnet or self-hosted [`bridgebell-relay`](https://github.com/bogdanvelesca/bridgebell-relay).
+
 ## Design invariants
 
 1. **Zero operator servers**: All state flows either directly between paired devices (LAN / Tailscale), through the user's own private iCloud container (AES-GCM sealed on device), or through a self-hosted zero-knowledge WebSocket relay.
