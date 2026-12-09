@@ -9,10 +9,30 @@ Any client, agent adapter, relay, or companion app can implement these specifica
 | [SECURITY-AND-PAIRING.md](SECURITY-AND-PAIRING.md) | P-256 QR pairing, routine vs. biometric keys, signed actions, sealed records, keyrings, and multi-Mac introductions. |
 | [LIVE-PROTOCOL.md](LIVE-PROTOCOL.md) | SIGMA-style P-256 live handshake (`HELM-LIVE-HELLO-v1` / `HELM-LIVE-ACCEPT-v1`), forward-secret AES-GCM framing, LZFSE screen compression, `LiveEndpoints`, and the `wss://` E2E relay wire protocol. |
 | [helm-format/SPEC.md](helm-format/SPEC.md) | The `.helm/` project status folder (`status.json`, `board.json`, and `config.json`) for agent status, milestones, custom question types, and phone cards. |
+| [helm-format/PROGRESS-SETUP.md](helm-format/PROGRESS-SETUP.md) | Plug-and-play Progress setup for any repo (`ROADMAP.md`, `TODO.md`, Spec Kit, GitHub Issues), installable agent skills, and git-truth drift detection. |
 | [helm-format/status.schema.json](helm-format/status.schema.json) | JSON Schema for `.helm/status.json`. |
 | [helm-format/board.schema.json](helm-format/board.schema.json) | JSON Schema for `.helm/board.json`. |
 | [helm-format/config.schema.json](helm-format/config.schema.json) | JSON Schema for `.helm/config.json`. |
-| [adapters/README.md](adapters/README.md) | Dependency-free Python 3 SDK (`bridgebell_client.py`) and optional Claude Code / Codex hook adapters. |
+| [adapters/README.md](adapters/README.md) | Dependency-free Python 3 SDK (`bridgebell_client.py`), universal Progress adapter (`bridgebell_progress.py`), and optional Claude Code / Codex hook adapters. |
+| [skills/](skills/) | Installable agent skills (`/bridgebell-progress-setup` and `/bridgebell-progress-sync`) for Claude Code, Antigravity, and Codex. |
+
+## Quickstart: Track any repo in BridgeBell Progress (60 seconds)
+
+Install the universal `bridgebell-progress` CLI and agent skills (Claude Code, Antigravity, Codex):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/bogdanvelesca/bridgebell-protocol/main/install-skills.sh | bash
+```
+
+Then either tell your coding agent `/bridgebell-progress-setup` inside any project folder, or run directly:
+
+```sh
+bridgebell-progress init --phase build
+bridgebell-progress install-hook
+bridgebell-progress check --git-audit
+```
+
+Works out of the box with `ROADMAP.md`, `MILESTONES.md`, `PLAN.md`, `TODO.md`, Spec Kit (`specs/*/tasks.md`), GitHub Milestones/Issues, or custom Markdown files — see [helm-format/PROGRESS-SETUP.md](helm-format/PROGRESS-SETUP.md).
 
 ## Quickstart: Ask your iPhone from any Python script or custom agent (10 lines)
 

@@ -170,3 +170,9 @@ session id). When that entry leaves `waiting` / `permission prompt`, or the
 turn ends, the prompt was settled in Claude itself: the phone question is
 withdrawn and no decision is emitted. Any unreadable or mismatched entry keeps
 the phone question open.
+
+## Universal Progress adapter
+
+`bridgebell_progress.py` (stdlib-only Python 3 CLI) compiles any repository's roadmap or task tracker (`ROADMAP.md`, `MILESTONES.md`, `PLAN.md`, `TODO.md`, Spec Kit `specs/*/tasks.md`, or opt-in GitHub Milestones via `gh`) into an atomic, schema-valid `.helm/board.json` for BridgeBell's iPhone Progress screen, registers the repo in `~/.config/helm/workspace.json`, installs an optional chained git `post-commit` sync hook, and catches source-vs-board or git-vs-plan drift via `check --git-audit`.
+
+See [../helm-format/PROGRESS-SETUP.md](../helm-format/PROGRESS-SETUP.md) and `../install-skills.sh` for 60-second setup and installable agent skills (`/bridgebell-progress-setup`, `/bridgebell-progress-sync`).

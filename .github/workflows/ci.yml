@@ -18,3 +18,17 @@ jobs:
           '
       - name: Verify Python adapters syntax
         run: python3 -m py_compile adapters/*.py
+      - name: Run Python adapter unit tests
+        run: PYTHONPATH=adapters python3 -m unittest discover -s adapters -p "test_*.py" -v
+      - name: Verify install-skills.sh syntax and skill frontmatter
+        run: |
+          bash -n install-skills.sh
+          python3 -c '
+          import glob
+          skills = sorted(glob.glob("skills/*/SKILL.md"))
+          assert skills, "No skills found"
+          for p in skills:
+              text = open(p, encoding="utf-8").read()
+              assert text.startswith("---\n") and "\nname:" in text and "\ndescription:" in text, p
+              print("OK", p)
+          '
