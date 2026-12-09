@@ -292,6 +292,12 @@
         "note": {
           "$ref": "#/$defs/text"
         },
+        "why": {
+          "$ref": "#/$defs/text"
+        },
+        "done_when": {
+          "$ref": "#/$defs/text"
+        },
         "children": {
           "type": "array",
           "items": {

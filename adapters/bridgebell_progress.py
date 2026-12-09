@@ -272,6 +272,7 @@ def parse_markdown_file(path: Path, rel_path: str) -> dict[str, Any]:
 
     milestones: list[dict[str, Any]] = []
     current_group: dict[str, Any] | None = None
+    last_item: dict[str, Any] | None = None
     in_fence = False
     used_group_ids: set[str] = set()
     used_child_ids: set[str] = set()
@@ -318,6 +319,18 @@ def parse_markdown_file(path: Path, rel_path: str) -> dict[str, Any]:
             idx += 1
             continue
 
+        # Capture `Why:` / `Done when:` lines for the active milestone or task
+        m_reason = re.match(r"^(?:[-*+]\s*)?(?:\*\*)?(Why|Done\s+when)(?:\*\*)?:\s*(.+)$", stripped, re.IGNORECASE)
+        if m_reason and last_item is not None:
+            rk = m_reason.group(1).lower()
+            rv = clean_text(m_reason.group(2), MAX_TEXT_LEN)
+            if rv:
+                field = "why" if rk == "why" else "done_when"
+                if field not in last_item:
+                    last_item[field] = rv
+            idx += 1
+            continue
+
         # Headings (## or ###)
         m_head = re.match(r"^(#{1,3})\s+(.+)$", stripped)
         if m_head:
@@ -349,6 +362,7 @@ def parse_markdown_file(path: Path, rel_path: str) -> dict[str, Any]:
                 if note_hint:
                     item["note"] = note_hint
                 current_group["children"].append(item)
+                last_item = item
             else:
                 gid = unique_id(tid or f"M-{len(milestones) + 1}-{title_text[:28]}", used_group_ids)
                 grp: dict[str, Any] = {
@@ -363,6 +377,7 @@ def parse_markdown_file(path: Path, rel_path: str) -> dict[str, Any]:
                     grp["note"] = note_hint
                 milestones.append(grp)
                 current_group = grp
+                last_item = grp
             idx += 1
             continue
 
@@ -393,6 +408,7 @@ def parse_markdown_file(path: Path, rel_path: str) -> dict[str, Any]:
             if note_hint:
                 item["note"] = note_hint
             grp["children"].append(item)
+            last_item = item
             idx += 1
             continue
 

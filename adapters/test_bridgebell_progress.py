@@ -34,7 +34,11 @@ class BridgeBellProgressTests(unittest.TestCase):
                 "Summary: A tiny demo app.\n"
                 "Now: Shipping offline sync.\n\n"
                 "## M1 · Core Launch\n"
+                "Why: Users need a reliable first release.\n"
+                "Done when: Auth and onboarding pass end-to-end.\n"
                 "- [x] AB-01 · Build auth\n"
+                "  - Why: Keep sessions private.\n"
+                "  - Done when: Sign-in flow passes on device.\n"
                 "- [x] AB-02 · Add onboarding\n\n"
                 "## M2 · Sync [doing]\n"
                 "- [x] AB-03 · Local cache\n"
@@ -62,6 +66,10 @@ class BridgeBellProgressTests(unittest.TestCase):
             self.assertEqual(board["helm"], 1)
             self.assertEqual(board["summary"], "A tiny demo app.")
             self.assertEqual(board["now_next_later"]["now"], ["Shipping offline sync."])
+            self.assertEqual(board["plan"][0]["why"], "Users need a reliable first release.")
+            self.assertEqual(board["plan"][0]["done_when"], "Auth and onboarding pass end-to-end.")
+            self.assertEqual(board["plan"][0]["children"][0]["why"], "Keep sessions private.")
+            self.assertEqual(board["plan"][0]["children"][0]["done_when"], "Sign-in flow passes on device.")
             self.assertEqual(bp.validate_board(board), [])
 
             done, total, pct = bp.plan_completion(board["plan"])

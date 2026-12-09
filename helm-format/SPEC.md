@@ -207,6 +207,8 @@ A tree of the work: milestones, tasks and their parts, in order.
 | `project` | id | For a workspace board whose items concern other projects. |
 | `agent` | id | The agent in `status.json` working on it now. |
 | `counts` | list | A breakdown BridgeBell draws as a bar: `[{ "label": "used", "count": 41 }, …]`, in the writer's order. |
+| `why` | text | Why this milestone or task matters, in plain words (maps to a roadmap's `Why:` line). |
+| `done_when` | text | The observable result that closes this milestone or task (maps to a roadmap's `Done when:` line). |
 | `note` | text | |
 | `children` | list | The same shape, any depth. |
 
