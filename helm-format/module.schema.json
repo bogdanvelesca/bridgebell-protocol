@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bridgebell.app/schemas/module.v1.json",
+  "title": "BridgeBell Module Card",
+  "description": "Open protocol schema for plug-in BridgeBell modules dropped into ~/.bridgebell/modules/*.json or .helm/modules/*.json.",
+  "type": "object",
+  "required": ["id", "title"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "bridgebell.module.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,47}$",
+      "description": "Stable lowercase slug identifying this module."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48
+    },
+    "subtitle": {
+      "type": "string",
+      "maxLength": 80
+    },
+    "icon": {
+      "type": "string",
+      "maxLength": 64,
+      "description": "SF Symbol name (defaults to puzzlepiece.extension)."
+    },
+    "accent": {
+      "type": "string",
+      "enum": ["signal", "teal", "blue", "purple", "green", "orange", "red", "gray"]
+    },
+    "category": {
+      "type": "string",
+      "enum": ["usage", "credits", "quota", "health", "custom"]
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 999
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "staleAfterSeconds": {
+      "type": "integer",
+      "minimum": 30,
+      "maximum": 604800
+    },
+    "badge": {
+      "type": "object",
+      "required": ["label"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "tone": { "type": "string", "enum": ["good", "warn", "bad", "neutral"] }
+      }
+    },
+    "meters": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 48 },
+          "used": { "type": "number" },
+          "limit": { "type": "number" },
+          "unit": { "type": "string", "maxLength": 24 },
+          "percent": { "type": "number", "minimum": 0, "maximum": 100 },
+          "resetsAt": { "type": "string", "format": "date-time" },
+          "status": { "type": "string", "enum": ["ok", "warn", "critical"] }
+        }
+      }
+    },
+    "stats": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "label": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "value": { "type": "string", "minLength": 1, "maxLength": 32 },
+          "detail": { "type": "string", "maxLength": 48 }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["label", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "value": { "type": "string", "minLength": 1, "maxLength": 80 }
+        }
+      }
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 400
+    }
+  }
+}
