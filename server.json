@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.bridgebell/mcp",
+  "title": "BridgeBell",
+  "description": "Zero-server macOS & iPhone companion for local MCP coding agents with Face ID tool approvals.",
+  "version": "1.1.2",
+  "websiteUrl": "https://bridgebell.app",
+  "repository": {
+    "url": "https://github.com/bogdanvelesca/bridgebell-protocol",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/bogdanvelesca/bridgebell-protocol/releases/download/v1.1.2/bridgebell-mcp.mcpb",
+      "fileSha256": "6a9e053a77652858cccc4494cba5e2d939500b0f36116fa6485bf585fb9efa54",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
