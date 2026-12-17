@@ -16,6 +16,23 @@ Any client, agent adapter, relay, or companion app can implement these specifica
 | [adapters/README.md](adapters/README.md) | Dependency-free Python 3 SDK (`bridgebell_client.py`), universal Progress adapter (`bridgebell_progress.py`), and optional Claude Code / Codex hook adapters. |
 | [skills/](skills/) | Installable agent skills (`/bridgebell-progress-setup` and `/bridgebell-progress-sync`) for Claude Code, Antigravity, and Codex. |
 
+## Quickstart: Install BridgeBell & Link Any AI Agent (60 seconds)
+
+1. **Install the apps:** [BridgeBell on the iOS App Store](https://apps.apple.com/app/bridgebell/id6842652005) + signed, Apple-notarized Mac app:
+   ```sh
+   brew install --cask bogdanvelesca/tap/bridgebell
+   ```
+   *(Or grab the latest DMG from [Releases](https://github.com/bogdanvelesca/bridgebell-protocol/releases/latest) / [bridgebell.app](https://bridgebell.app/).)*
+2. **Link your coding agent:** Open **BridgeBell → Setup Assistant** for 1-click deterministic linking (**Claude Code**, **Codex CLI**, **Gemini CLI**, **Antigravity**, **Cursor**) — or paste this prompt into **any** AI agent / custom MCP harness:
+   ```text
+   Connect this Mac to BridgeBell so you can send me questions, checklists, and notifications on my iPhone.
+   1. Run /Applications/BridgeBell.app/Contents/MacOS/voicenotify status to confirm BridgeBell is running.
+   2. Detect which AI coding tool I use (Claude Code, Codex CLI, Gemini CLI, Antigravity, Cursor, Windsurf, VS Code, or .mcp.json).
+   3. Back up the config file (.bak) and merge MCP server "bridgebell": { "command": "/Applications/BridgeBell.app/Contents/MacOS/voicenotify", "args": ["mcp"] } without altering existing servers or hooks.
+   4. Call BridgeBell ask_user once with a quick test question so I can verify it rings my iPhone.
+   ```
+3. **Optional — Control Mac Screen from iPhone (`More › Mac Screen` or `Open on Mac` links):** Turn on **System Settings → General → Sharing → Screen Sharing**, enable **Control Mac screen** in **BridgeBell → Phone**, then sign in once on iPhone (saved in Face ID Keychain).
+
 ## Quickstart: Track any repo in BridgeBell Progress (60 seconds)
 
 Install the universal `bridgebell-progress` CLI and agent skills (Claude Code, Antigravity, Codex):
